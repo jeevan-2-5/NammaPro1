@@ -1,54 +1,9 @@
-import React, { useEffect, useState, useRef } from "react";
+import React, { useEffect, useRef } from "react";
 
 export function ThreeDBackground() {
-  const [splineLoaded, setSplineLoaded] = useState(false);
-  const [splineError, setSplineError] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
-  // Load the Spline viewer script dynamically to keep page loading super fast
-  useEffect(() => {
-    let script = document.querySelector('script[src*="spline-viewer"]') as HTMLScriptElement;
-    if (!script) {
-      script = document.createElement("script");
-      script.src = "https://unpkg.com/@splinetool/viewer@1.9.54/build/spline-viewer.js";
-      script.type = "module";
-      script.async = true;
-      document.head.appendChild(script);
-    }
-
-    const handleLoad = () => {
-      setSplineLoaded(true);
-    };
-
-    const handleError = () => {
-      console.warn("Could not load premium Spline scene. Falling back to glassmorphic 3D Canvas.");
-      setSplineError(true);
-    };
-
-    script.addEventListener("load", handleLoad);
-    script.addEventListener("error", handleError);
-
-    // If script is already loaded
-    if (window.customElements && window.customElements.get("spline-viewer")) {
-      setSplineLoaded(true);
-    }
-
-    // Safeguard check
-    const checkInterval = setInterval(() => {
-      if (window.customElements && window.customElements.get("spline-viewer")) {
-        setSplineLoaded(true);
-        clearInterval(checkInterval);
-      }
-    }, 500);
-
-    return () => {
-      script.removeEventListener("load", handleLoad);
-      script.removeEventListener("error", handleError);
-      clearInterval(checkInterval);
-    };
-  }, []);
-
-  // Classic 2D Canvas simulation as a gorgeous placeholder and high-performance fallback
+  // Interactive 3D glassmorphic Canvas backdrop
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -255,27 +210,11 @@ export function ThreeDBackground() {
 
   return (
     <div id="homepage-3d-background-root" className="absolute inset-0 w-full h-full pointer-events-none z-0 overflow-hidden select-none">
-      {/* 2D Glass Canvas Background - visible initially and fading out if Spline loads */}
       <canvas
         ref={canvasRef}
         id="homepage-fallback-canvas"
-        className={`absolute inset-0 w-full h-full transition-opacity duration-1000 ${
-          splineLoaded && !splineError ? "opacity-0 pointer-events-none" : "opacity-40 dark:opacity-50"
-        }`}
+        className="absolute inset-0 w-full h-full transition-opacity duration-1000 opacity-50 dark:opacity-60"
       />
-
-      {/* Premium Spline 3D Scene Layer */}
-      {splineLoaded && !splineError && (
-        <div id="spline-3d-backdrop" className="absolute inset-0 w-full h-full transition-opacity duration-1000 opacity-80 dark:opacity-60">
-          {/* @ts-ignore */}
-          <spline-viewer
-            id="homepage-spline-viewer"
-            url="https://prod.spline.design/a1f156f7-ef01-42d1-bf7b-5be1b7967b0a/scene.splinecode"
-            class="w-full h-full border-0 outline-none"
-            loading-anim
-          />
-        </div>
-      )}
 
       {/* Gentle overlay to ensure readability of text, links and form fields in light/dark theme */}
       <div id="homepage-background-overlay" className="absolute inset-0 bg-slate-50/5 dark:bg-slate-950/10 pointer-events-none" />
