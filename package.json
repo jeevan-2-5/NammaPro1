@@ -5,10 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "node server.js",
-    "build": "vite build && node --check server.js api/index.js \"api/[...path].js\"",
+    "build": "vite build && node --check server.js api/index.js",
     "start": "node server.js",
     "clean": "rm -rf dist",
-    "lint": "node --check server.js && node --check api/index.js && node --check \"api/[...path].js\" && vite build"
+    "lint": "node --check server.js && node --check api/index.js && vite build"
   },
   "dependencies": {
     "@google/genai": "^3.8.0",

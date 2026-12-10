@@ -2,13 +2,21 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "functions": {
-    "api/**/*.js": {
+    "api/index.js": {
       "includeFiles": "nammapro_db.json"
     }
   },
   "rewrites": [
     {
-      "source": "/((?!api/).*)",
+      "source": "/api/(.*)",
+      "destination": "/api/index?__vpath=$1"
+    },
+    {
+      "source": "/api",
+      "destination": "/api/index?__vpath="
+    },
+    {
+      "source": "/((?!api(?:/|$)).*)",
       "destination": "/index.html"
     }
   ]
